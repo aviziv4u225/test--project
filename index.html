@@ -1,6 +1,4 @@
-[11:05, 3/11/2026] Avi Ziv: התברר כי ייתכן שהגדר תושפע מהגיזום, ובשיחה נאמר לנו ( פעמיים )…
-[20:16, 3/11/2026] Avi Ziv: https://aviziv4u225.github.io/test-project/
-[20:45, 3/11/2026] Avi Ziv: <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -93,6 +91,7 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-top: 10px;
+      align-items: center;
     }
 
     .search-box {
@@ -148,6 +147,11 @@
       background: #fcfcfc;
     }
 
+    .small-note {
+      color: #6b7280;
+      font-size: 13px;
+    }
+
     @media (max-width: 700px) {
       .grid {
         grid-template-columns: 1fr;
@@ -165,12 +169,23 @@
     <div class="top-bar">
       <div>
         <h1>מאגר קשרים אסטרטגי</h1>
-        <div class="subtitle">ניהול קשרים, חיפוש מהיר, WhatsApp ומייל באנגלית</div>
+        <div class="subtitle">ניהול קשרים, חיפוש מהיר, WhatsApp, מייל באנגלית וייבוא אנשי קשר</div>
       </div>
       <button class="secondary" onclick="clearAllContacts()">נקה הכל</button>
     </div>
 
-    <h2>הוספת איש קשר</h2>
+    <h2>ייבוא אנשי קשר</h2>
+    <div class="actions">
+      <input type="file" id="csvFile" accept=".csv" />
+      <button class="primary" onclick="importCSV()">ייבא אנשי קשר</button>
+    </div>
+    <div class="small-note">
+      מומלץ לייצא מ-Google Contacts כקובץ CSV. המערכת תנסה לזהות עמודות כמו Name, Phone, Organization.
+    </div>
+
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid #e5e7eb;">
+
+    <h2>הוספת איש קשר ידנית</h2>
     <div class="grid">
       <div>
         <input id="name" placeholder="שם מלא" />
@@ -223,11 +238,12 @@
     }
 
     function normalizePhone(phone) {
-      return phone.replace(/[^0-9]/g, "");
+      return String(phone || "").replace(/[^0-9]/g, "");
     }
 
     function toWhatsAppLink(phone) {
       let cleaned = normalizePhone(phone);
+      if (!cleaned) return "#";
 
       if (cleaned.startsWith("0")) {
         cleaned = "972" + cleaned.substring(1);
@@ -243,4 +259,229 @@
 
 I hope you are doing well.
 
-My name is Avi, and I work with Nefesh B'Nefesh in Tel Aviv. We support new immigrants and lead initiatives connected to community, professional integration, and broader
+My name is Avi, and I work with Nefesh B'Nefesh in Tel Aviv. We support new immigrants and lead initiatives connected to community, professional integration, and broader Zionist engagement.
+
+I would be glad to explore a possible collaboration with ${contact.organization || "your organization"} in a way that creates meaningful value for all sides.
+
+If this is of interest, I would be happy to schedule a short conversation.
+
+Best regards,
+Avi`
+      );
+
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    function addContact() {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const organization = document.getElementById("organization").value.trim();
+      const category = document.getElementById("category").value;
+      const notes = document.getElementById("notes").value.trim();
+
+      if (!name) {
+        alert("יש להזין שם");
+        return;
+      }
+
+      contacts.unshift({
+        id: Date.now() + Math.random(),
+        name,
+        phone,
+        organization,
+        category,
+        notes
+      });
+
+      saveContacts();
+      clearForm();
+      renderContacts();
+    }
+
+    function clearForm() {
+      document.getElementById("name").value = "";
+      document.getElementById("phone").value = "";
+      document.getElementById("organization").value = "";
+      document.getElementById("category").value = "";
+      document.getElementById("notes").value = "";
+    }
+
+    function deleteContact(id) {
+      if (!confirm("למחוק את איש הקשר?")) return;
+      contacts = contacts.filter(c => c.id !== id);
+      saveContacts();
+      renderContacts();
+    }
+
+    function clearAllContacts() {
+      if (!confirm("למחוק את כל אנשי הקשר?")) return;
+      contacts = [];
+      saveContacts();
+      renderContacts();
+    }
+
+    function renderContacts() {
+      const container = document.getElementById("contacts");
+      const searchText = document.getElementById("search").value.trim().toLowerCase();
+
+      const filtered = contacts.filter(c => {
+        const text = `${c.name || ""} ${c.phone || ""} ${c.organization || ""} ${c.category || ""} ${c.notes || ""}`.toLowerCase();
+        return text.includes(searchText);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty">אין עדיין אנשי קשר מתאימים</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(contact => `
+        <div class="contact-card">
+          ${contact.category ? `<div class="tag">${contact.category}</div>` : ""}
+          <h3>${escapeHtml(contact.name || "")}</h3>
+          ${contact.organization ? `<div class="meta"><strong>ארגון:</strong> ${escapeHtml(contact.organization)}</div>` : ""}
+          ${contact.phone ? `<div class="meta"><strong>טלפון:</strong> ${escapeHtml(contact.phone)}</div>` : ""}
+          ${contact.notes ? `<div class="meta"><strong>הערות:</strong> ${escapeHtml(contact.notes)}</div>` : ""}
+
+          <div class="actions">
+            ${contact.phone ? `<button class="success" onclick="window.open('${toWhatsAppLink(contact.phone)}', '_blank')">WhatsApp</button>` : ""}
+            <button class="primary" onclick="generateEmailById('${contact.id}')">צור מייל באנגלית</button>
+            <button class="danger" onclick="deleteContact('${contact.id}')">מחק</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function generateEmailById(id) {
+      const contact = contacts.find(c => String(c.id) === String(id));
+      if (contact) generateEmail(contact);
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        const next = line[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      result.push(current.trim());
+      return result;
+    }
+
+    function findColumnIndex(headers, possibleNames) {
+      const normalizedHeaders = headers.map(h => h.trim().toLowerCase());
+
+      for (const possible of possibleNames) {
+        const idx = normalizedHeaders.findIndex(h => h === possible.toLowerCase());
+        if (idx !== -1) return idx;
+      }
+
+      for (const possible of possibleNames) {
+        const idx = normalizedHeaders.findIndex(h => h.includes(possible.toLowerCase()));
+        if (idx !== -1) return idx;
+      }
+
+      return -1;
+    }
+
+    function importCSV() {
+      const fileInput = document.getElementById("csvFile");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("בחר קובץ CSV קודם");
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function(event) {
+        const text = event.target.result;
+        const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+
+        if (lines.length < 2) {
+          alert("הקובץ ריק או לא תקין");
+          return;
+        }
+
+        const headers = parseCSVLine(lines[0]);
+
+        const nameIndex = findColumnIndex(headers, [
+          "name", "full name", "given name", "name 1 - value", "שם", "fullname"
+        ]);
+
+        const phoneIndex = findColumnIndex(headers, [
+          "phone", "phone 1 - value", "mobile", "mobile phone", "telephone", "טלפון", "phone number"
+        ]);
+
+        const orgIndex = findColumnIndex(headers, [
+          "organization", "organization 1 - name", "company", "org", "ארגון", "חברה"
+        ]);
+
+        if (nameIndex === -1 && phoneIndex === -1) {
+          alert("לא הצלחתי לזהות עמודות שם או טלפון בקובץ");
+          return;
+        }
+
+        let importedCount = 0;
+
+        for (let i = 1; i < lines.length; i++) {
+          const row = parseCSVLine(lines[i]);
+
+          const name = row[nameIndex] ? row[nameIndex].trim() : "";
+          const phone = phoneIndex !== -1 && row[phoneIndex] ? row[phoneIndex].trim() : "";
+          const organization = orgIndex !== -1 && row[orgIndex] ? row[orgIndex].trim() : "";
+
+          if (!name && !phone) continue;
+
+          contacts.push({
+            id: Date.now() + Math.random() + i,
+            name: name || "ללא שם",
+            phone,
+            organization,
+            category: "",
+            notes: ""
+          });
+
+          importedCount++;
+        }
+
+        saveContacts();
+        renderContacts();
+        fileInput.value = "";
+
+        alert(`יובאו ${importedCount} אנשי קשר בהצלחה`);
+      };
+
+      reader.readAsText(file, "UTF-8");
+    }
+
+    renderContacts();
+  </script>
+</body>
+</html>
