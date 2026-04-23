@@ -3,485 +3,449 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מאגר קשרים אסטרטגי</title>
+  <title>בקרת תקציב עסקי</title>
   <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --income: #15803d;
+      --expense: #dc2626;
+      --primary: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f3f6fb;
       margin: 0;
-      padding: 0;
-      color: #1f2937;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
     }
 
     .container {
-      max-width: 950px;
-      margin: 30px auto;
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-      padding: 24px;
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 24px;
     }
 
-    h1, h2 {
-      margin-top: 0;
-      color: #111827;
-    }
-
-    .subtitle {
-      color: #6b7280;
-      margin-bottom: 24px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .full {
-      grid-column: 1 / -1;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      font-size: 15px;
-      box-sizing: border-box;
-      background: white;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 12px 18px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: bold;
-    }
-
-    .primary {
-      background: #2563eb;
-      color: white;
-    }
-
-    .secondary {
-      background: #e5e7eb;
-      color: #111827;
-    }
-
-    .success {
-      background: #16a34a;
-      color: white;
-    }
-
-    .danger {
-      background: #dc2626;
-      color: white;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      align-items: center;
-    }
-
-    .search-box {
-      margin: 24px 0 18px;
-    }
-
-    .contact-list {
-      display: grid;
-      gap: 14px;
-      margin-top: 16px;
-    }
-
-    .contact-card {
-      border: 1px solid #e5e7eb;
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+
+    .subtitle { color: var(--muted); margin-bottom: 14px; }
+
+    .summary-grid,
+    .form-grid,
+    .filters-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .summary-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
       background: #fafafa;
     }
 
-    .contact-card h3 {
-      margin: 0 0 8px;
+    .summary-card .label { color: var(--muted); font-size: 13px; }
+    .summary-card .value { font-size: 24px; font-weight: bold; margin-top: 6px; }
+    .income { color: var(--income); }
+    .expense { color: var(--expense); }
+
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .meta {
-      margin: 4px 0;
-      color: #374151;
+    .full { grid-column: 1 / -1; }
+
+    input, select, button {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 15px;
     }
 
-    .tag {
+    button {
+      cursor: pointer;
+      border: none;
+      font-weight: bold;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-danger { background: #b91c1c; color: #fff; }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions button { width: auto; min-width: 140px; }
+
+    .filters-grid {
+      grid-template-columns: 1fr 1fr 1fr auto;
+      align-items: end;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-size: 14px;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .badge {
       display: inline-block;
-      background: #dbeafe;
-      color: #1d4ed8;
-      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 13px;
-      margin-bottom: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .badge-income { background: var(--income); }
+    .badge-expense { background: var(--expense); }
 
     .empty {
       text-align: center;
-      color: #6b7280;
-      padding: 30px;
+      color: var(--muted);
+      padding: 18px;
       border: 1px dashed #d1d5db;
-      border-radius: 14px;
+      border-radius: 12px;
+      margin-top: 12px;
       background: #fcfcfc;
     }
 
-    .small-note {
-      color: #6b7280;
-      font-size: 13px;
-    }
+    .small-note { color: var(--muted); font-size: 13px; margin-top: 6px; }
 
-    @media (max-width: 700px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-
-      .container {
-        margin: 12px;
-        padding: 16px;
-      }
+    @media (max-width: 860px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .filters-grid { grid-template-columns: 1fr; }
+      .actions button { width: 100%; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="top-bar">
-      <div>
-        <h1>מאגר קשרים אסטרטגי</h1>
-        <div class="subtitle">ניהול קשרים, חיפוש מהיר, WhatsApp, מייל באנגלית וייבוא אנשי קשר</div>
-      </div>
-      <button class="secondary" onclick="clearAllContacts()">נקה הכל</button>
-    </div>
+    <div class="panel">
+      <h1>בקרת תקציב / הכנסות / הוצאות לעסק</h1>
+      <p class="subtitle">כלי פשוט למעקב שוטף אחרי תנועות כספיות, עמידה ביעד תקציב חודשי ויצוא נתונים.</p>
 
-    <h2>ייבוא אנשי קשר</h2>
-    <div class="actions">
-      <input type="file" id="csvFile" accept=".csv" />
-      <button class="primary" onclick="importCSV()">ייבא אנשי קשר</button>
-    </div>
-    <div class="small-note">
-      מומלץ לייצא מ-Google Contacts כקובץ CSV. המערכת תנסה לזהות עמודות כמו Name, Phone, Organization.
-    </div>
-
-    <hr style="margin: 24px 0; border: none; border-top: 1px solid #e5e7eb;">
-
-    <h2>הוספת איש קשר ידנית</h2>
-    <div class="grid">
-      <div>
-        <input id="name" placeholder="שם מלא" />
-      </div>
-      <div>
-        <input id="phone" placeholder="טלפון, למשל 0521234567" />
-      </div>
-
-      <div>
-        <input id="organization" placeholder="ארגון / חברה / גוף" />
-      </div>
-      <div>
-        <select id="category">
-          <option value="">בחר תחום</option>
-          <option>עסקים</option>
-          <option>ממשלה</option>
-          <option>רשות מקומית</option>
-          <option>בריאות</option>
-          <option>חינוך</option>
-          <option>תקשורת</option>
-          <option>פילנתרופיה</option>
-          <option>קהילה</option>
-          <option>אחר</option>
-        </select>
-      </div>
-
-      <div class="full">
-        <textarea id="notes" placeholder="הערות: איך מכירים, במה יכול לעזור, קשרים משניים, רעיונות לשיתוף פעולה"></textarea>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="label">הכנסות החודש</div>
+          <div id="monthlyIncome" class="value income">₪0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">הוצאות החודש</div>
+          <div id="monthlyExpense" class="value expense">₪0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">יתרה חודשית</div>
+          <div id="monthlyBalance" class="value">₪0</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">ניצול תקציב</div>
+          <div id="budgetUsage" class="value">0%</div>
+          <div id="budgetHint" class="small-note">הגדר תקציב חודשי.</div>
+        </div>
       </div>
     </div>
 
-    <div class="actions">
-      <button class="primary" onclick="addContact()">הוסף איש קשר</button>
+    <div class="panel">
+      <h2>הגדרת תקציב והוספת תנועה</h2>
+      <div class="form-grid">
+        <div>
+          <label for="monthlyBudget">תקציב הוצאות חודשי (₪)</label>
+          <input id="monthlyBudget" type="number" min="0" step="0.01" placeholder="למשל 30000" />
+        </div>
+        <div>
+          <label for="date">תאריך</label>
+          <input id="date" type="date" />
+        </div>
+
+        <div>
+          <label for="type">סוג תנועה</label>
+          <select id="type">
+            <option value="income">הכנסה</option>
+            <option value="expense">הוצאה</option>
+          </select>
+        </div>
+        <div>
+          <label for="category">קטגוריה</label>
+          <input id="category" placeholder="שיווק / שכר / שירות / מכירה" />
+        </div>
+
+        <div>
+          <label for="amount">סכום (₪)</label>
+          <input id="amount" type="number" min="0" step="0.01" placeholder="0.00" />
+        </div>
+        <div>
+          <label for="description">תיאור קצר</label>
+          <input id="description" placeholder="למשל: תשלום לספק" />
+        </div>
+
+        <div class="full actions">
+          <button class="btn-primary" onclick="saveBudgetAndAddTransaction()">שמור והוסף תנועה</button>
+          <button class="btn-secondary" onclick="resetForm()">נקה טופס</button>
+          <button class="btn-secondary" onclick="exportCSV()">יצוא CSV</button>
+          <button class="btn-danger" onclick="clearAllData()">מחיקת כל הנתונים</button>
+        </div>
+      </div>
     </div>
 
-    <div class="search-box">
-      <h2>חיפוש</h2>
-      <input id="search" placeholder="חפש לפי שם, תחום, ארגון או הערות" oninput="renderContacts()" />
-    </div>
+    <div class="panel">
+      <h2>סינון ומעקב</h2>
+      <div class="filters-grid">
+        <div>
+          <label for="filterMonth">חודש</label>
+          <input id="filterMonth" type="month" />
+        </div>
+        <div>
+          <label for="filterType">סוג</label>
+          <select id="filterType">
+            <option value="all">הכל</option>
+            <option value="income">הכנסות בלבד</option>
+            <option value="expense">הוצאות בלבד</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterCategory">קטגוריה</label>
+          <input id="filterCategory" placeholder="חיפוש קטגוריה" />
+        </div>
+        <button class="btn-secondary" onclick="render()">החל סינון</button>
+      </div>
 
-    <h2>רשימת קשרים</h2>
-    <div id="contacts" class="contact-list"></div>
+      <div id="tableWrap"></div>
+    </div>
   </div>
 
   <script>
-    let contacts = JSON.parse(localStorage.getItem("strategic_contacts")) || [];
+    const STORAGE_KEY = 'business-budget-tracker-v1';
 
-    function saveContacts() {
-      localStorage.setItem("strategic_contacts", JSON.stringify(contacts));
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
     }
 
-    function normalizePhone(phone) {
-      return String(phone || "").replace(/[^0-9]/g, "");
+    function monthISO(dateStr) {
+      return (dateStr || '').slice(0, 7);
     }
 
-    function toWhatsAppLink(phone) {
-      let cleaned = normalizePhone(phone);
-      if (!cleaned) return "#";
+    function formatILS(value) {
+      return new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS' }).format(value || 0);
+    }
 
-      if (cleaned.startsWith("0")) {
-        cleaned = "972" + cleaned.substring(1);
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { budget: 0, transactions: [] };
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          budget: Number(parsed.budget) || 0,
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+        };
+      } catch {
+        return { budget: 0, transactions: [] };
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function resetForm() {
+      document.getElementById('type').value = 'income';
+      document.getElementById('category').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('description').value = '';
+      document.getElementById('date').value = todayISO();
+    }
+
+    function saveBudgetAndAddTransaction() {
+      const data = loadData();
+
+      const budgetInput = Number(document.getElementById('monthlyBudget').value);
+      if (!Number.isNaN(budgetInput) && budgetInput >= 0) {
+        data.budget = budgetInput;
       }
 
-      return "https://wa.me/" + cleaned;
-    }
+      const date = document.getElementById('date').value;
+      const type = document.getElementById('type').value;
+      const category = document.getElementById('category').value.trim();
+      const amount = Number(document.getElementById('amount').value);
+      const description = document.getElementById('description').value.trim();
 
-    function generateEmail(contact) {
-      const subject = encodeURIComponent("Potential Collaboration Opportunity");
-      const body = encodeURIComponent(
-`Hi ${contact.name || ""},
-
-I hope you are doing well.
-
-My name is Avi, and I work with Nefesh B'Nefesh in Tel Aviv. We support new immigrants and lead initiatives connected to community, professional integration, and broader Zionist engagement.
-
-I would be glad to explore a possible collaboration with ${contact.organization || "your organization"} in a way that creates meaningful value for all sides.
-
-If this is of interest, I would be happy to schedule a short conversation.
-
-Best regards,
-Avi`
-      );
-
-      window.location.href = `mailto:?subject=${subject}&body=${body}`;
-    }
-
-    function addContact() {
-      const name = document.getElementById("name").value.trim();
-      const phone = document.getElementById("phone").value.trim();
-      const organization = document.getElementById("organization").value.trim();
-      const category = document.getElementById("category").value;
-      const notes = document.getElementById("notes").value.trim();
-
-      if (!name) {
-        alert("יש להזין שם");
+      if (!date || !category || !description || !(amount > 0)) {
+        alert('יש למלא תאריך, קטגוריה, תיאור וסכום גדול מ-0.');
+        saveData(data);
+        render();
         return;
       }
 
-      contacts.unshift({
-        id: Date.now() + Math.random(),
-        name,
-        phone,
-        organization,
+      data.transactions.unshift({
+        id: Date.now(),
+        date,
+        type,
         category,
-        notes
+        amount,
+        description
       });
 
-      saveContacts();
-      clearForm();
-      renderContacts();
+      saveData(data);
+      resetForm();
+      render();
     }
 
-    function clearForm() {
-      document.getElementById("name").value = "";
-      document.getElementById("phone").value = "";
-      document.getElementById("organization").value = "";
-      document.getElementById("category").value = "";
-      document.getElementById("notes").value = "";
+    function clearAllData() {
+      const confirmed = confirm('למחוק את כל נתוני התקציב והתנועות?');
+      if (!confirmed) return;
+      localStorage.removeItem(STORAGE_KEY);
+      initialize();
     }
 
-    function deleteContact(id) {
-      if (!confirm("למחוק את איש הקשר?")) return;
-      contacts = contacts.filter(c => c.id !== id);
-      saveContacts();
-      renderContacts();
+    function deleteTransaction(id) {
+      const data = loadData();
+      data.transactions = data.transactions.filter((t) => t.id !== id);
+      saveData(data);
+      render();
     }
 
-    function clearAllContacts() {
-      if (!confirm("למחוק את כל אנשי הקשר?")) return;
-      contacts = [];
-      saveContacts();
-      renderContacts();
+    function exportCSV() {
+      const data = loadData();
+      const rows = [
+        ['id', 'date', 'type', 'category', 'amount', 'description'],
+        ...data.transactions.map((t) => [t.id, t.date, t.type, t.category, t.amount, t.description])
+      ];
+      const csv = rows
+        .map((row) => row.map((cell) => '"' + String(cell).replaceAll('"', '""') + '"').join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'business_budget_tracker.csv';
+      link.click();
+      URL.revokeObjectURL(url);
     }
 
-    function renderContacts() {
-      const container = document.getElementById("contacts");
-      const searchText = document.getElementById("search").value.trim().toLowerCase();
+    function renderSummary(data, filteredTransactions) {
+      const currentMonth = document.getElementById('filterMonth').value || todayISO().slice(0, 7);
+      const inMonth = data.transactions.filter((t) => monthISO(t.date) === currentMonth);
 
-      const filtered = contacts.filter(c => {
-        const text = `${c.name || ""} ${c.phone || ""} ${c.organization || ""} ${c.category || ""} ${c.notes || ""}`.toLowerCase();
-        return text.includes(searchText);
-      });
+      const monthlyIncome = inMonth.filter((t) => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const monthlyExpense = inMonth.filter((t) => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const monthlyBalance = monthlyIncome - monthlyExpense;
 
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty">אין עדיין אנשי קשר מתאימים</div>`;
+      document.getElementById('monthlyIncome').textContent = formatILS(monthlyIncome);
+      document.getElementById('monthlyExpense').textContent = formatILS(monthlyExpense);
+      document.getElementById('monthlyBalance').textContent = formatILS(monthlyBalance);
+      document.getElementById('monthlyBalance').className = 'value ' + (monthlyBalance >= 0 ? 'income' : 'expense');
+
+      const budgetUsageEl = document.getElementById('budgetUsage');
+      const budgetHintEl = document.getElementById('budgetHint');
+
+      if (data.budget > 0) {
+        const usage = (monthlyExpense / data.budget) * 100;
+        budgetUsageEl.textContent = usage.toFixed(1) + '%';
+        budgetHintEl.textContent = usage > 100
+          ? 'חריגה מהתקציב החודשי!'
+          : `נותרו ${formatILS(Math.max(data.budget - monthlyExpense, 0))} בתקציב.`;
+      } else {
+        budgetUsageEl.textContent = '0%';
+        budgetHintEl.textContent = 'הגדר תקציב חודשי.';
+      }
+    }
+
+    function renderTable(transactions) {
+      const wrap = document.getElementById('tableWrap');
+
+      if (!transactions.length) {
+        wrap.innerHTML = '<div class="empty">אין תנועות להצגה לפי הסינון שנבחר.</div>';
         return;
       }
 
-      container.innerHTML = filtered.map(contact => `
-        <div class="contact-card">
-          ${contact.category ? `<div class="tag">${contact.category}</div>` : ""}
-          <h3>${escapeHtml(contact.name || "")}</h3>
-          ${contact.organization ? `<div class="meta"><strong>ארגון:</strong> ${escapeHtml(contact.organization)}</div>` : ""}
-          ${contact.phone ? `<div class="meta"><strong>טלפון:</strong> ${escapeHtml(contact.phone)}</div>` : ""}
-          ${contact.notes ? `<div class="meta"><strong>הערות:</strong> ${escapeHtml(contact.notes)}</div>` : ""}
+      const rows = transactions.map((t) => `
+        <tr>
+          <td>${t.date}</td>
+          <td><span class="badge ${t.type === 'income' ? 'badge-income' : 'badge-expense'}">${t.type === 'income' ? 'הכנסה' : 'הוצאה'}</span></td>
+          <td>${t.category}</td>
+          <td>${formatILS(t.amount)}</td>
+          <td>${t.description}</td>
+          <td><button class="btn-danger" style="padding:6px 10px" onclick="deleteTransaction(${t.id})">מחק</button></td>
+        </tr>
+      `).join('');
 
-          <div class="actions">
-            ${contact.phone ? `<button class="success" onclick="window.open('${toWhatsAppLink(contact.phone)}', '_blank')">WhatsApp</button>` : ""}
-            <button class="primary" onclick="generateEmailById('${contact.id}')">צור מייל באנגלית</button>
-            <button class="danger" onclick="deleteContact('${contact.id}')">מחק</button>
-          </div>
-        </div>
-      `).join("");
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>תאריך</th>
+              <th>סוג</th>
+              <th>קטגוריה</th>
+              <th>סכום</th>
+              <th>תיאור</th>
+              <th>פעולה</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
     }
 
-    function generateEmailById(id) {
-      const contact = contacts.find(c => String(c.id) === String(id));
-      if (contact) generateEmail(contact);
+    function applyFilters(transactions) {
+      const filterMonth = document.getElementById('filterMonth').value;
+      const filterType = document.getElementById('filterType').value;
+      const filterCategory = document.getElementById('filterCategory').value.trim().toLowerCase();
+
+      return transactions.filter((t) => {
+        const monthMatch = !filterMonth || monthISO(t.date) === filterMonth;
+        const typeMatch = filterType === 'all' || t.type === filterType;
+        const categoryMatch = !filterCategory || t.category.toLowerCase().includes(filterCategory);
+        return monthMatch && typeMatch && categoryMatch;
+      });
     }
 
-    function escapeHtml(text) {
-      return String(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    function render() {
+      const data = loadData();
+      const filtered = applyFilters(data.transactions);
+
+      document.getElementById('monthlyBudget').value = data.budget || '';
+
+      renderSummary(data, filtered);
+      renderTable(filtered);
     }
 
-    function parseCSVLine(line) {
-      const result = [];
-      let current = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-        const next = line[i + 1];
-
-        if (char === '"') {
-          if (inQuotes && next === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (char === "," && !inQuotes) {
-          result.push(current.trim());
-          current = "";
-        } else {
-          current += char;
-        }
-      }
-
-      result.push(current.trim());
-      return result;
+    function initialize() {
+      document.getElementById('date').value = todayISO();
+      document.getElementById('filterMonth').value = todayISO().slice(0, 7);
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('filterCategory').value = '';
+      resetForm();
+      render();
     }
 
-    function findColumnIndex(headers, possibleNames) {
-      const normalizedHeaders = headers.map(h => h.trim().toLowerCase());
-
-      for (const possible of possibleNames) {
-        const idx = normalizedHeaders.findIndex(h => h === possible.toLowerCase());
-        if (idx !== -1) return idx;
-      }
-
-      for (const possible of possibleNames) {
-        const idx = normalizedHeaders.findIndex(h => h.includes(possible.toLowerCase()));
-        if (idx !== -1) return idx;
-      }
-
-      return -1;
-    }
-
-    function importCSV() {
-      const fileInput = document.getElementById("csvFile");
-      const file = fileInput.files[0];
-
-      if (!file) {
-        alert("בחר קובץ CSV קודם");
-        return;
-      }
-
-      const reader = new FileReader();
-
-      reader.onload = function(event) {
-        const text = event.target.result;
-        const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-
-        if (lines.length < 2) {
-          alert("הקובץ ריק או לא תקין");
-          return;
-        }
-
-        const headers = parseCSVLine(lines[0]);
-
-        const nameIndex = findColumnIndex(headers, [
-          "name", "full name", "given name", "name 1 - value", "שם", "fullname"
-        ]);
-
-        const phoneIndex = findColumnIndex(headers, [
-          "phone", "phone 1 - value", "mobile", "mobile phone", "telephone", "טלפון", "phone number"
-        ]);
-
-        const orgIndex = findColumnIndex(headers, [
-          "organization", "organization 1 - name", "company", "org", "ארגון", "חברה"
-        ]);
-
-        if (nameIndex === -1 && phoneIndex === -1) {
-          alert("לא הצלחתי לזהות עמודות שם או טלפון בקובץ");
-          return;
-        }
-
-        let importedCount = 0;
-
-        for (let i = 1; i < lines.length; i++) {
-          const row = parseCSVLine(lines[i]);
-
-          const name = row[nameIndex] ? row[nameIndex].trim() : "";
-          const phone = phoneIndex !== -1 && row[phoneIndex] ? row[phoneIndex].trim() : "";
-          const organization = orgIndex !== -1 && row[orgIndex] ? row[orgIndex].trim() : "";
-
-          if (!name && !phone) continue;
-
-          contacts.push({
-            id: Date.now() + Math.random() + i,
-            name: name || "ללא שם",
-            phone,
-            organization,
-            category: "",
-            notes: ""
-          });
-
-          importedCount++;
-        }
-
-        saveContacts();
-        renderContacts();
-        fileInput.value = "";
-
-        alert(`יובאו ${importedCount} אנשי קשר בהצלחה`);
-      };
-
-      reader.readAsText(file, "UTF-8");
-    }
-
-    renderContacts();
+    initialize();
   </script>
 </body>
 </html>
