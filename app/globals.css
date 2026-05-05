@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+body { @apply bg-slate-50 text-slate-900; }
+
+.card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
+.section-title { @apply text-xl font-bold; }
+.muted { @apply text-slate-600; }
+
+table { @apply border-collapse; }
+th, td { @apply border border-slate-200 p-2 align-top text-right; }
+th { @apply bg-slate-100; }
